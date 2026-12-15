@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Struk | Penggantian biaya</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="logo">
+          <svg width="32" height="36" viewBox="0 0 32 36" fill="none" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M2 2l5 3 4-3 5 3 5-3 4 3 5-3v32l-5-3-4 3-5-3-5 3-4-3-5 3z"
+            />
+            <path d="M8 12h16M8 18h10M8 24h6" stroke="white" stroke-width="2.3" /></svg
+          >Struk
+        </div>
+        <span class="tag">Simulasi lokal</span>
+      </div>
+    </header>
+    <main class="wrap">
+      <nav aria-label="Peran">
+        <button data-page="0">01 &nbsp; Kasir</button
+        ><button data-page="1">02 &nbsp; Pembeli</button
+        ><button data-page="2">03 &nbsp; Bendahara</button>
+      </nav>
+      <div class="layout">
+        <section>
+          <div id="cash">
+            <h1>Terbitkan struk</h1>
+            <p>
+              Masukkan harga akhir setelah diskon dan pajak. Setiap baris bisa diklaim secara
+              terpisah.
+            </p>
+            <form id="sale">
+              <div class="row labels"><span>Nama barang</span><span>Harga (Rp)</span></div>
+              <div id="items"></div>
+              <button class="text" type="button" id="add">+ Tambah barang</button>
+              <div class="total">Total belanja <strong id="total"></strong></div>
+              <button class="primary">Tanda tangani struk &nbsp; →</button>
+            </form>
+          </div>
+          <div id="buyer" hidden>
+            <h1>Pilih barang</h1>
+            <p>Hanya baris yang dicentang beserta bukti Merkle yang masuk ke berkas klaim.</p>
+            <div id="choices"></div>
+            <div class="total">Total klaim <strong id="subtotal"></strong></div>
+            <button class="primary" id="send">Kirim ke bendahara &nbsp; →</button>
+            <div class="tools">
+              <button class="text" id="download">Unduh bukti JSON</button
+              ><button class="text" id="again">Terbitkan ulang</button>
+            </div>
+            <p id="notice" role="status"></p>
+          </div>
+          <div id="finance" hidden>
+            <h1>Periksa klaim</h1>
+            <p>Verifikasi bukti pembelian sebelum mencatat penggantian biaya.</p>
+            <label class="upload"
+              >Buka bukti JSON<input id="upload" type="file" accept=".json,application/json"
+            /></label>
+            <div id="result" role="status"></div>
+            <div id="review"></div>
+            <button class="primary" id="approve" hidden>Setujui dan catat</button>
+            <button class="text" id="back">← Kembali ke pembeli</button>
+          </div>
+          <p role="alert" id="error"></p>
+        </section>
+        <aside>
+          <div class="paper">
+            <div class="kicker" id="caption"></div>
+            <h2>Koperasi Kampus</h2>
+            <div id="number"></div>
+            <div id="receipt"></div>
+            <div id="stamp"></div>
+          </div>
+          <details hidden id="evidence">
+            <summary>Data bukti kriptografis</summary>
+            <pre id="proof"></pre>
+          </details>
+        </aside>
+      </div>
+      <footer><span>IF4020 · Kriptografi</span><span>Ed25519 &nbsp; / &nbsp; SHA-256</span></footer>
+    </main>
+  </body>
+</html>
