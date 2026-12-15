@@ -1,0 +1,11 @@
+{
+  "name": "struk",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.2.0" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test",
+    "experiment": "node experiment.js"
+  }
+}
