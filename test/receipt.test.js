@@ -72,3 +72,27 @@ test('Reissued lines remain spent. A rejected batch records nothing.', () => {
   assert.equal(db.check(pick(a, 1)).status, 'duplicate')
   db.close()
 })
+
+test('A claim contains no hidden line fields and remains verifiable after export', () => {
+  const d = issue(
+    sale('Koperasi', [
+      { name: 'Buku A', price: 20011 },
+      { name: 'Buku B', price: 20012 },
+      { name: 'Tinta', price: 45013 },
+      { name: 'Sabun', price: 80014 },
+    ]),
+    privateKey,
+  )
+  for (let mask = 1; mask < 16; mask++) {
+    const keep = d.rows.filter((r) => mask & (1 << r.index))
+    const claim = JSON.parse(JSON.stringify({ ...d, rows: keep }))
+    assert(valid(claim, publicKey))
+    const fields = new Set(Object.values(claim).filter((v) => typeof v !== 'object'))
+    for (const r of claim.rows) for (const v of Object.values(r).flat()) fields.add(v)
+    for (const r of d.rows.filter((r) => !(mask & (1 << r.index)))) {
+      for (const v of [r.serial, r.name, r.salt, r.price]) assert(!fields.has(v))
+    }
+    assert.equal(claim.count, 4)
+    assert.equal(claim.transaction, d.transaction)
+  }
+})
