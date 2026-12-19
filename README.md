@@ -13,7 +13,7 @@ npm start
 Open [127.0.0.1:3000](http://127.0.0.1:3000). The interface uses Indonesian labels.
 
 1. In **Kasir**, edit the sample purchase or keep both identical books. Choose **Tanda tangani struk**.
-2. In **Pembeli**, select one book. Inspect the proof, download it as JSON or send it directly to **Bendahara**.
+2. In **Pembeli**, select one book. Compare the preview with the original receipt. Under **Telusuri bukti Merkle**, select a disclosed line to follow its SHA-256 path up to the signed root. Download the proof as JSON or send it directly to **Bendahara**.
 3. Approve the claim. Return to **Pembeli**, reissue the receipt and submit the same book again. The reviewer will reject it. The second book remains eligible.
 
 The app generates its issuer key and database under `.data/`. Keep this directory private. Choose another directory with `STRUK_DATA` or another port with `PORT`. To run a fresh demonstration, start the app with an empty data directory. The issuer retains the last 100 sales in memory for reissuance. After restart, previously exported proofs still verify with the same key and the ledger retains accepted claims.

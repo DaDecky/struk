@@ -32,21 +32,64 @@ function element(tag, text) {
   e.textContent = text ?? ''
   return e
 }
-function display(rows, doc, note) {
-  el('caption').textContent = ['Pratinjau kasir', 'Struk pembeli', 'Bukti pengajuan'][page]
-  el('number').textContent = doc
-    ? '#' + doc.transaction.slice(0, 12).toUpperCase()
-    : 'Harga akhir · IDR'
+const short = (hash) => hash.slice(0, 10) + '…' + hash.slice(-6)
+async function digest(data) {
+  const bytes = new TextEncoder().encode(JSON.stringify(data))
+  const hash = await crypto.subtle.digest('SHA-256', bytes)
+  return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, '0')).join('')
+}
+let displayed
+async function trace() {
+  const doc = displayed
+  const row = doc?.rows[el('line').value]
+  el('trace').replaceChildren()
+  if (!row) return
+  const steps = element('ol')
+  function step(title, description) {
+    const line = element('li')
+    line.append(element('b', title), element('small', description))
+    steps.append(line)
+  }
+  let h = await digest(['item:1', row.index, row.serial, row.name, row.price, row.salt])
+  step('Hash barang · SHA-256', short(h) + ' dari data baris dan salt')
+  for (const [i, sibling] of row.path.entries()) {
+    const left = (row.index >> i) & 1
+    h = await digest(left ? ['node:1', sibling, h] : ['node:1', h, sibling])
+    step('Gabungkan dengan hash ' + (left ? 'kiri' : 'kanan'), short(sibling) + ' → ' + short(h))
+  }
+  step(h === doc.root ? 'Akar cocok' : 'Akar berbeda', short(doc.root) + ' · Akar pada struk toko')
+  if (doc === displayed && row === doc.rows[el('line').value]) el('trace').replaceChildren(steps)
+}
+el('line').onchange = action(trace)
+function display(doc) {
+  displayed = doc
+  el('guide').hidden = !!doc
+  el('packet').hidden = !doc
+  el('technical').hidden = !doc?.rows.length
+  el('proof').textContent = doc?.rows.length ? JSON.stringify(doc, null, 2) : ''
   el('receipt').replaceChildren()
-  for (const r of [...rows, { name: 'Total', price: sum(rows) }]) {
+  el('line').replaceChildren()
+  el('trace').replaceChildren()
+  if (!doc) return
+  el('caption').textContent = page === 1 ? 'Yang akan dilihat bendahara' : 'Bukti yang diterima'
+  el('number').textContent = doc.shop + ' · #' + doc.transaction.slice(0, 10)
+  doc.rows.forEach((r, i) => {
     const line = element('div')
     line.className = 'pair'
-    line.append(element('span', r.name || 'Barang'), element('span', money(r.price)))
+    line.append(element('span', r.name), element('b', money(r.price)))
     el('receipt').append(line)
-  }
-  el('stamp').textContent = note
-  el('evidence').hidden = !doc
-  el('proof').textContent = doc ? JSON.stringify(doc, null, 2) : ''
+    el('line').add(new Option(r.index + 1 + '. ' + r.name, i))
+  })
+  const hidden = doc.count - doc.rows.length
+  el('stamp').textContent = !doc.rows.length
+    ? 'Centang barang untuk melihat isi pengajuan.'
+    : hidden
+      ? hidden +
+        ' dari ' +
+        doc.count +
+        ' baris disembunyikan. Nama dan harga baris itu tidak dikirim.'
+      : 'Semua barang dan harganya terlihat.'
+  action(trace)()
 }
 function items() {
   return [...el('items').children].map((row) => ({
@@ -58,7 +101,7 @@ function preview() {
   const rows = items()
   el('total').textContent = money(sum(rows))
   el('add').disabled = rows.length >= 256
-  display(rows, null, rows.length + ' baris belanja')
+  display(null)
 }
 function add(name = '', price = '') {
   const line = element('div')
@@ -94,18 +137,24 @@ function selection() {
 }
 function update() {
   const data = selection()
+  el('send').textContent = data.rows.length ? 'Kirim ke bendahara →' : 'Pilih minimal satu barang'
   el('subtotal').textContent = money(sum(data.rows))
   el('send').disabled = el('download').disabled = !data.rows.length
-  display(receipt.rows, data, data.rows.length + ' dari ' + receipt.count + ' baris dipilih')
+  display(data)
 }
 function choose() {
+  const example =
+    receipt.rows[0]?.name === 'Buku tulis' && receipt.rows[2]?.name === 'Tinta printer'
+  el('buyer').querySelector('p').textContent = example
+    ? 'Untuk contoh seminar, centang buku pertama dan tinta printer. Biarkan belanja pribadi tetap tersembunyi.'
+    : 'Centang barang yang ingin diganti biayanya. Nama dan harga barang lain tetap tersembunyi.'
   el('choices').replaceChildren()
   for (const row of receipt.rows) {
     const label = element('label'),
       box = element('input'),
       name = element('span', row.name)
     label.className = 'choice'
-    name.append(element('small', 'No. ' + row.serial.slice(0, 8)))
+    name.append(element('small', 'Baris ' + (row.index + 1) + ' · Seri ' + row.serial.slice(0, 8)))
     box.type = 'checkbox'
     box.checked = checked.has(row.index)
     box.onchange = () => {
@@ -122,28 +171,56 @@ const messages = {
   invalid: 'Bukti tidak valid. Periksa tanda tangan dan isi pengajuan.',
   duplicate:
     'Bukti valid, tetapi ada barang yang sudah diklaim. Tidak ada baris baru yang dicatat.',
-  ready: 'Tanda tangan dan jalur Merkle valid. Semua barang masih bisa diklaim.',
-  accepted: 'Klaim disetujui. Semua barang terpilih sudah tercatat.',
+  ready: 'Bukti valid. Periksa barang sebelum menyetujui pembayaran.',
+  accepted:
+    'Klaim tercatat. Untuk menguji penolakan klaim ganda, kembali ke pembeli dan kirim barang yang sama.',
 }
 let revision = 0
 async function review(record = false) {
   const current = ++revision
   el('approve').hidden = true
   el('review').replaceChildren()
-  el('result').textContent = ''
-  display([], null, 'Belum ada bukti terverifikasi')
+  el('result').className = ''
+  el('result').textContent = claim
+    ? 'Memeriksa bukti…'
+    : 'Kirim klaim dari tahap Pembeli atau buka berkas JSON yang sudah diunduh.'
+  display(null)
   if (!claim) return
   const { status, total } = await request(record ? 'claim' : 'check', claim)
   if (current !== revision || page !== 2) return
   el('result').className = ['invalid', 'duplicate'].includes(status) ? 'warn' : ''
   el('result').textContent = messages[status]
   if (status === 'invalid') return
-  display(claim.rows, claim, 'Tanda tangan valid · Ed25519')
-  el('review').textContent = claim.rows.length + ' baris • ' + money(total ?? sum(claim.rows))
+  display(claim)
+  const checks = element('ol')
+  for (const [title, detail] of [
+    ['Tanda tangan Ed25519 valid', 'Kunci publik toko mengonfirmasi akar dan data transaksi.'],
+    [
+      'Jalur Merkle cocok',
+      claim.rows.length + ' baris menghasilkan akar yang ditandatangani toko.',
+    ],
+    [
+      status === 'duplicate'
+        ? 'Klaim ganda'
+        : status === 'accepted'
+          ? 'Klaim tercatat'
+          : 'Belum pernah diklaim',
+      'SQLite memeriksa kombinasi toko dan nomor seri setiap barang.',
+    ],
+  ]) {
+    const item = element('li')
+    item.append(element('b', title), element('small', detail))
+    checks.append(item)
+  }
+  const amount = element('div', 'Total pengajuan')
+  amount.className = 'total'
+  amount.append(element('strong', money(total ?? sum(claim.rows))))
+  el('review').append(checks, amount)
   el('approve').hidden = status !== 'ready'
 }
 async function show(i) {
   page = i
+  window.scrollTo(0, 0)
   el('error').textContent = ''
   el('evidence').open = false
   el('back').hidden = tabs[1].disabled = !receipt

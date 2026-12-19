@@ -10,80 +10,111 @@
   <body>
     <header>
       <div class="wrap bar">
-        <div class="logo">
-          <svg width="32" height="36" viewBox="0 0 32 36" fill="none" aria-hidden="true">
+        <div class="brand">
+          <svg width="27" height="32" viewBox="0 0 28 32" aria-hidden="true">
             <path
               fill="currentColor"
-              d="M2 2l5 3 4-3 5 3 5-3 4 3 5-3v32l-5-3-4 3-5-3-5 3-4-3-5 3z"
+              d="M1 1l4 3 5-3 4 3 4-3 5 3 4-3v30l-4-3-5 3-4-3-4 3-5-3-4 3z"
             />
-            <path d="M8 12h16M8 18h10M8 24h6" stroke="white" stroke-width="2.3" /></svg
+            <path d="M7 11h14M7 16h14M7 21h8" stroke="white" stroke-width="2" /></svg
           >Struk
         </div>
-        <span class="tag">Simulasi lokal</span>
+        <span>Simulasi penggantian biaya</span>
       </div>
     </header>
     <main class="wrap">
-      <nav aria-label="Peran">
-        <button data-page="0">01 &nbsp; Kasir</button
-        ><button data-page="1">02 &nbsp; Pembeli</button
-        ><button data-page="2">03 &nbsp; Bendahara</button>
+      <nav aria-label="Tahap simulasi">
+        <button><b>1</b>Kasir<small>Terbitkan struk</small></button>
+        <button><b>2</b>Pembeli<small>Pilih barang</small></button>
+        <button><b>3</b>Bendahara<small>Periksa bukti</small></button>
       </nav>
       <div class="layout">
         <section>
           <div id="cash">
             <h1>Terbitkan struk</h1>
             <p>
-              Masukkan harga akhir setelah diskon dan pajak. Setiap baris bisa diklaim secara
-              terpisah.
+              Coba contoh belanja ini. Nanti pembeli bisa meminta penggantian biaya seminar tanpa
+              menunjukkan belanja pribadi.
             </p>
             <form id="sale">
-              <div class="row labels"><span>Nama barang</span><span>Harga (Rp)</span></div>
+              <div class="row labels"><span>Nama barang</span><span>Harga akhir (Rp)</span></div>
               <div id="items"></div>
               <button class="text" type="button" id="add">+ Tambah barang</button>
               <div class="total">Total belanja <strong id="total"></strong></div>
-              <button class="primary">Tanda tangani struk &nbsp; →</button>
+              <button class="primary">Tanda tangani struk →</button>
             </form>
           </div>
           <div id="buyer" hidden>
-            <h1>Pilih barang</h1>
-            <p>Hanya baris yang dicentang beserta bukti Merkle yang masuk ke berkas klaim.</p>
+            <h1>Pilih barang untuk diklaim</h1>
+            <p></p>
+            <p id="notice" role="status"></p>
             <div id="choices"></div>
             <div class="total">Total klaim <strong id="subtotal"></strong></div>
-            <button class="primary" id="send">Kirim ke bendahara &nbsp; →</button>
+            <button class="primary" id="send">Kirim ke bendahara →</button>
             <div class="tools">
               <button class="text" id="download">Unduh bukti JSON</button
               ><button class="text" id="again">Terbitkan ulang</button>
             </div>
-            <p id="notice" role="status"></p>
           </div>
           <div id="finance" hidden>
             <h1>Periksa klaim</h1>
-            <p>Verifikasi bukti pembelian sebelum mencatat penggantian biaya.</p>
-            <label class="upload"
-              >Buka bukti JSON<input id="upload" type="file" accept=".json,application/json"
-            /></label>
-            <div id="result" role="status"></div>
+            <p id="result" role="status"></p>
             <div id="review"></div>
             <button class="primary" id="approve" hidden>Setujui dan catat</button>
-            <button class="text" id="back">← Kembali ke pembeli</button>
+            <div class="tools">
+              <button class="text" id="back">← Pilih barang lain</button
+              ><label class="upload"
+                >Buka bukti JSON<input id="upload" type="file" accept=".json,application/json"
+              /></label>
+            </div>
           </div>
           <p role="alert" id="error"></p>
         </section>
         <aside>
-          <div class="paper">
-            <div class="kicker" id="caption"></div>
-            <h2>Koperasi Kampus</h2>
-            <div id="number"></div>
-            <div id="receipt"></div>
-            <div id="stamp"></div>
+          <div id="guide">
+            <h2>Bagaimana struk dilindungi?</h2>
+            <ol>
+              <li>
+                <b>Satu hash per barang</b>
+                <p>
+                  Kasir menambahkan nilai acak (salt) sebelum menghitung SHA-256. Dua buku dengan
+                  harga sama punya hash berbeda.
+                </p>
+              </li>
+              <li>
+                <b>Satu tanda tangan untuk seluruh struk</b>
+                <p>
+                  Hash dipasangkan sampai tersisa satu akar Merkle. Toko menandatangani akar dan
+                  data transaksi dengan Ed25519.
+                </p>
+              </li>
+              <li>
+                <b>Pembeli memilih yang dibuka</b>
+                <p>
+                  Bendahara bisa memeriksa barang pilihan dengan hash cabang lain tanpa membaca isi
+                  cabang tersebut.
+                </p>
+              </li>
+            </ol>
           </div>
-          <details hidden id="evidence">
-            <summary>Data bukti kriptografis</summary>
-            <pre id="proof"></pre>
-          </details>
+          <div id="packet" hidden>
+            <h2 id="caption"></h2>
+            <small id="number"></small>
+            <div id="receipt"></div>
+            <p id="stamp"></p>
+          </div>
+          <div id="technical" hidden>
+            <h2>Telusuri bukti Merkle</h2>
+            <label>Baris yang diperiksa<select id="line"></select></label>
+            <div id="trace"></div>
+            <details id="evidence">
+              <summary>Lihat JSON yang dikirim</summary>
+              <pre id="proof"></pre>
+            </details>
+          </div>
         </aside>
       </div>
-      <footer><span>IF4020 · Kriptografi</span><span>Ed25519 &nbsp; / &nbsp; SHA-256</span></footer>
+      <footer>Simulasi lokal · Gunakan data contoh. Ketiga peran berjalan di satu server.</footer>
     </main>
   </body>
 </html>
