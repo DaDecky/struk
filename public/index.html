@@ -2,8 +2,8 @@
 <html lang="id">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Struk | Penggantian biaya</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Struk | Klaim belanja</title>
     <link rel="stylesheet" href="/style.css" />
     <script type="module" src="/app.js"></script>
   </head>
@@ -11,110 +11,128 @@
     <header>
       <div class="wrap bar">
         <div class="brand">
-          <svg width="27" height="32" viewBox="0 0 28 32" aria-hidden="true">
+          <svg viewBox="0 0 32 36" width="30" height="34" aria-hidden="true">
+            <path d="M2 1h28v34l-7-4-7 4-7-4-7 4z" fill="currentColor" />
             <path
-              fill="currentColor"
-              d="M1 1l4 3 5-3 4 3 4-3 5 3 4-3v30l-4-3-5 3-4-3-4 3-5-3-4 3z"
-            />
-            <path d="M7 11h14M7 16h14M7 21h8" stroke="white" stroke-width="2" /></svg
+              d="M9 10h14M9 16h9M9 22h5"
+              stroke="white"
+              stroke-width="2.8"
+              stroke-linecap="round"
+            /></svg
           >Struk
         </div>
-        <span>Simulasi penggantian biaya</span>
+        <div class="actions">
+          <button id="import"><i data-icon="upload"></i> Buka bukti</button
+          ><input hidden id="upload" type="file" accept=".json,application/json" /><button
+            id="create"
+            class="outline"
+          >
+            <i data-icon="plus"></i> Buat struk
+          </button>
+        </div>
       </div>
     </header>
     <main class="wrap">
-      <nav aria-label="Tahap simulasi">
-        <button><b>1</b>Kasir<small>Terbitkan struk</small></button>
-        <button><b>2</b>Pembeli<small>Pilih barang</small></button>
-        <button><b>3</b>Bendahara<small>Periksa bukti</small></button>
-      </nav>
-      <div class="layout">
-        <section>
-          <div id="cash">
-            <h1>Terbitkan struk</h1>
-            <p>
-              Coba contoh belanja ini. Nanti pembeli bisa meminta penggantian biaya seminar tanpa
-              menunjukkan belanja pribadi.
-            </p>
-            <form id="sale">
-              <div class="row labels"><span>Nama barang</span><span>Harga akhir (Rp)</span></div>
-              <div id="items"></div>
-              <button class="text" type="button" id="add">+ Tambah barang</button>
-              <div class="total">Total belanja <strong id="total"></strong></div>
-              <button class="primary">Tanda tangani struk →</button>
-            </form>
-          </div>
-          <div id="buyer" hidden>
-            <h1>Pilih barang untuk diklaim</h1>
-            <p></p>
-            <p id="notice" role="status"></p>
-            <div id="choices"></div>
-            <div class="total">Total klaim <strong id="subtotal"></strong></div>
-            <button class="primary" id="send">Kirim ke bendahara →</button>
-            <div class="tools">
-              <button class="text" id="download">Unduh bukti JSON</button
-              ><button class="text" id="again">Terbitkan ulang</button>
+      <div id="loading" role="status">Menyiapkan contoh struk...</div>
+      <div id="workspace" hidden>
+        <ol class="steps" aria-label="Tahapan klaim">
+          <li>Pilih barang</li>
+          <li>Verifikasi</li>
+          <li>Hasil</li>
+        </ol>
+        <div class="layout">
+          <section>
+            <div id="buyer">
+              <div class="eyebrow">Pembeli</div>
+              <h1>Barang mana yang mau diklaim?</h1>
+              <p id="intro"></p>
+              <div id="choices"></div>
+              <div class="between" id="selection">
+                <button id="toggle"></button><span id="count"></span>
+              </div>
+              <p id="notice" role="status"></p>
             </div>
-          </div>
-          <div id="finance" hidden>
-            <h1>Periksa klaim</h1>
-            <p id="result" role="status"></p>
-            <div id="review"></div>
-            <button class="primary" id="approve" hidden>Setujui dan catat</button>
-            <div class="tools">
-              <button class="text" id="back">← Pilih barang lain</button
-              ><label class="upload"
-                >Buka bukti JSON<input id="upload" type="file" accept=".json,application/json"
-              /></label>
+            <div id="review" hidden>
+              <div class="eyebrow">Bendahara</div>
+              <h1 id="title"></h1>
+              <p id="result" role="status"></p>
+              <div id="checks"></div>
+              <button class="outline" id="tamper"><i data-icon="flask"></i> Coba ubah harga</button>
+              <p id="trial" role="status"></p>
             </div>
-          </div>
-          <p role="alert" id="error"></p>
-        </section>
-        <aside>
-          <div id="guide">
-            <h2>Bagaimana struk dilindungi?</h2>
-            <ol>
-              <li>
-                <b>Satu hash per barang</b>
-                <p>
-                  Kasir menambahkan nilai acak (salt) sebelum menghitung SHA-256. Dua buku dengan
-                  harga sama punya hash berbeda.
-                </p>
-              </li>
-              <li>
-                <b>Satu tanda tangan untuk seluruh struk</b>
-                <p>
-                  Hash dipasangkan sampai tersisa satu akar Merkle. Toko menandatangani akar dan
-                  data transaksi dengan Ed25519.
-                </p>
-              </li>
-              <li>
-                <b>Pembeli memilih yang dibuka</b>
-                <p>
-                  Bendahara bisa memeriksa barang pilihan dengan hash cabang lain tanpa membaca isi
-                  cabang tersebut.
-                </p>
-              </li>
-            </ol>
-          </div>
-          <div id="packet" hidden>
-            <h2 id="caption"></h2>
-            <small id="number"></small>
-            <div id="receipt"></div>
-            <p id="stamp"></p>
-          </div>
-          <div id="technical" hidden>
-            <h2>Telusuri bukti Merkle</h2>
-            <label>Baris yang diperiksa<select id="line"></select></label>
-            <div id="trace"></div>
-            <details id="evidence">
-              <summary>Lihat JSON yang dikirim</summary>
-              <pre id="proof"></pre>
-            </details>
-          </div>
-        </aside>
+          </section>
+          <button id="jump" hidden></button>
+          <aside>
+            <div class="stage">
+              <div class="between heading"><span id="caption"></span><i data-icon="eye"></i></div>
+              <article>
+                <div class="merchant"><b id="shop"></b><small id="number"></small></div>
+                <div id="lines"></div>
+                <div class="between total">
+                  Total klaim <strong id="subtotal" aria-live="polite"></strong>
+                </div>
+                <div class="seal"><i data-icon="shield"></i><span id="stamp"></span></div>
+              </article>
+              <div class="privacy"><i data-icon="lock"></i><span id="privacy"></span></div>
+            </div>
+            <div class="controls">
+              <button class="primary" id="send">
+                Kirim ke bendahara <i data-icon="arrow"></i>
+              </button>
+              <button class="primary" id="approve" hidden>
+                Setujui dan catat <i data-icon="check"></i>
+              </button>
+              <button class="primary" id="next" hidden></button>
+              <button id="back" hidden>Ubah pilihan</button>
+              <button id="retry" hidden>Uji klaim ganda</button>
+              <div class="links">
+                <button id="inspect"><i data-icon="tree"></i> Cara verifikasi</button
+                ><button id="download"><i data-icon="download"></i> Unduh bukti</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+        <footer>
+          <span>Simulasi lokal · Gunakan data contoh</span
+          ><button id="again">Terbitkan ulang struk</button>
+        </footer>
       </div>
-      <footer>Simulasi lokal · Gunakan data contoh. Ketiga peran berjalan di satu server.</footer>
     </main>
+    <dialog id="cash" aria-labelledby="cashTitle">
+      <button class="close" aria-label="Tutup">×</button>
+      <div class="eyebrow">Kasir · Koperasi Kampus</div>
+      <h2 id="cashTitle">Buat struk belanja</h2>
+      <p>Masukkan satu barang per baris. Toko akan menandatangani struk dengan Ed25519.</p>
+      <form id="sale">
+        <div class="row"><small>Nama barang</small><small>Harga akhir (Rp)</small></div>
+        <div id="items"></div>
+        <div class="between">
+          <button type="button" id="add">+ Tambah barang</button
+          ><button type="button" id="sample">Isi contoh</button>
+        </div>
+        <div class="total between">Total belanja <strong id="total"></strong></div>
+        <button class="primary">Tanda tangani struk</button>
+      </form>
+    </dialog>
+    <dialog id="proofDialog" aria-labelledby="proofTitle">
+      <button class="close" aria-label="Tutup">×</button>
+      <div class="eyebrow">Bukti digital</div>
+      <h2 id="proofTitle">Cara verifikasi</h2>
+      <p>
+        Kasir menandatangani akar Merkle dan data transaksi sekali untuk seluruh struk. Bendahara
+        menghitung ulang akar dari tiap barang pilihan.
+      </p>
+      <label for="line">Telusuri satu barang</label
+      ><select id="line"></select>
+      <div id="trace"></div>
+      <p id="metadata"></p>
+      <details id="evidence">
+        <summary>Lihat bukti JSON</summary>
+        <pre id="proof"></pre>
+      </details>
+    </dialog>
+    <div id="error" role="alert" hidden>
+      <span></span><button aria-label="Tutup pesan">×</button>
+    </div>
   </body>
 </html>

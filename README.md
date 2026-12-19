@@ -12,9 +12,12 @@ npm start
 
 Open [127.0.0.1:3000](http://127.0.0.1:3000). The interface uses Indonesian labels.
 
-1. In **Kasir**, edit the sample purchase or keep both identical books. Choose **Tanda tangani struk**.
-2. In **Pembeli**, select one book. Compare the preview with the original receipt. Under **Telusuri bukti Merkle**, select a disclosed line to follow its SHA-256 path up to the signed root. Download the proof as JSON or send it directly to **Bendahara**.
-3. Approve the claim. Return to **Pembeli**, reissue the receipt and submit the same book again. The reviewer will reject it. The second book remains eligible.
+1. Start with the signed sample receipt. The seminar book and printer ink are selected for a total of Rp65.000. Change the selection to see which lines the reviewer receives. The expense labels are local hints and are not included in the proof.
+2. Open **Cara verifikasi** to follow a Merkle path or inspect the JSON. Choose **Unduh bukti** to save it and **Buka bukti** to verify an existing file.
+3. Choose **Kirim ke bendahara**. Use **Coba ubah harga** to check a modified copy without changing the original claim.
+4. Choose **Setujui dan catat**, then **Uji klaim ganda**. The proof still verifies, but the ledger rejects the second submission. Use **Pilih barang lain** to claim the second book.
+
+**Buat struk** opens the cashier form. **Terbitkan ulang struk** keeps the transaction and serial numbers while changing the salts. Reloading the page creates a new sample purchase.
 
 The app generates its issuer key and database under `.data/`. Keep this directory private. Choose another directory with `STRUK_DATA` or another port with `PORT`. To run a fresh demonstration, start the app with an empty data directory. The issuer retains the last 100 sales in memory for reissuance. After restart, previously exported proofs still verify with the same key and the ledger retains accepted claims.
 
