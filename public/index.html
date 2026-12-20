@@ -9,14 +9,63 @@
   </head>
   <body>
     <main>
-      <header class="between"><b>Struk</b><small>Simulasi penggantian biaya</small></header>
-      <p id="loading" role="status">Menyiapkan contoh struk...</p>
+      <header class="between">
+        <b>Struk<span id="role"></span></b><button id="home" hidden>Ganti peran</button>
+      </header>
+      <section id="roles">
+        <h1>Pilih peran</h1>
+        <p>Untuk mencoba alur lengkap, mulai sebagai kasir.</p>
+        <button id="cashier">
+          <span>Kasir<small>Buat dan tanda tangani struk belanja.</small></span>
+        </button>
+        <button id="customer">
+          <span>Pembeli<small>Pilih barang dan kirim klaim ke bendahara.</small></span>
+        </button>
+        <button id="treasurer">
+          <span>Bendahara<small>Periksa bukti dan setujui klaim.</small></span>
+        </button>
+        <p>
+          Simulasi lokal. Kamu bisa berganti peran tanpa kehilangan transaksi selama halaman ini
+          tetap terbuka.
+        </p>
+      </section>
+      <section id="cash" hidden>
+        <h1>Buat struk belanja</h1>
+        <p>Masukkan harga akhir per barang atau gunakan contoh ini.</p>
+        <form id="sale">
+          <div class="row"><small>Nama barang</small><small>Harga akhir (Rp)</small></div>
+          <div id="items"></div>
+          <div class="between">
+            <button type="button" id="add">+ Tambah barang</button
+            ><button type="button" id="sample">Isi contoh</button>
+          </div>
+          <div class="total between">Total belanja <strong id="total"></strong></div>
+          <button class="primary">Tanda tangani struk</button>
+        </form>
+        <div id="issued" hidden>
+          <p class="success" id="signed" role="status"></p>
+          <button class="primary" id="toBuyer">Lanjut sebagai pembeli</button>
+          <button id="again">Terbitkan ulang struk</button>
+          <button id="newSale">Buat struk baru</button>
+        </div>
+      </section>
+      <section id="inbox" hidden>
+        <h1>Periksa klaim</h1>
+        <p>Belum ada klaim dari pembeli. Buka bukti JSON atau coba klaim contoh.</p>
+        <button class="primary" id="open">Buka bukti JSON</button>
+        <button id="demo">Gunakan klaim contoh</button>
+      </section>
+      <section id="sent" hidden>
+        <h1>Klaim terkirim</h1>
+        <p id="sentText"></p>
+        <button id="toReview" class="primary">Lanjut sebagai bendahara</button>
+        <button id="edit">Ubah pilihan</button>
+      </section>
       <div id="workspace" hidden>
         <div id="buyer">
           <h1>Pilih barang untuk diklaim</h1>
           <p>Bendahara hanya menerima nama dan harga barang yang dicentang.</p>
           <div id="choices"></div>
-          <p id="notice" role="status"></p>
         </div>
         <div id="review" hidden>
           <h1 id="title"></h1>
@@ -29,41 +78,23 @@
         <div id="controls">
           <button class="primary" id="send">Kirim ke bendahara</button>
           <button class="primary" id="approve" hidden>Setujui dan catat</button>
-          <button class="primary" id="next" hidden></button>
-          <button id="back" hidden>Ubah pilihan</button>
+
+          <button id="back" hidden>Kembali sebagai pembeli</button>
           <button id="retry" hidden>Uji klaim ganda</button>
         </div>
+        <details id="more">
+          <summary>Detail bukti</summary>
+          <div id="tools">
+            <button id="inspect" disabled>Cara verifikasi</button>
+            <button id="download" disabled>Unduh bukti</button>
+            <button id="tamper" hidden>Coba ubah harga</button>
+          </div>
+          <p id="trial" role="status"></p>
+        </details>
+        <button id="import" hidden>Buka bukti JSON lain</button>
       </div>
-      <details id="more">
-        <summary>Detail bukti dan opsi lain</summary>
-        <div id="tools">
-          <button id="inspect" disabled>Cara verifikasi</button>
-          <button id="download" disabled>Unduh bukti</button>
-          <button id="tamper" hidden>Coba ubah harga</button>
-          <button id="again" hidden>Terbitkan ulang struk</button>
-          <button id="create">Buat struk</button>
-          <button id="import">Buka bukti JSON</button>
-          <input hidden id="upload" type="file" accept=".json,application/json" />
-        </div>
-        <p id="trial" role="status"></p>
-      </details>
+      <input hidden id="upload" type="file" accept=".json,application/json" />
     </main>
-    <dialog id="cash" aria-labelledby="cashTitle">
-      <button class="close" aria-label="Tutup">×</button>
-
-      <h2 id="cashTitle">Buat struk belanja</h2>
-      <p>Masukkan satu barang per baris. Toko akan menandatangani struk dengan Ed25519.</p>
-      <form id="sale">
-        <div class="row"><small>Nama barang</small><small>Harga akhir (Rp)</small></div>
-        <div id="items"></div>
-        <div class="between">
-          <button type="button" id="add">+ Tambah barang</button
-          ><button type="button" id="sample">Isi contoh</button>
-        </div>
-        <div class="total between">Total belanja <strong id="total"></strong></div>
-        <button class="primary">Tanda tangani struk</button>
-      </form>
-    </dialog>
     <dialog id="proofDialog" aria-labelledby="proofTitle">
       <button class="close" aria-label="Tutup">×</button>
 

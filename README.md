@@ -12,12 +12,11 @@ npm start
 
 Open [127.0.0.1:3000](http://127.0.0.1:3000). The interface uses Indonesian labels.
 
-1. Start with the signed sample receipt. The seminar book and printer ink are selected for a total of Rp65.000. Change the selection to update the total. Only checked lines reach the reviewer. The expense labels are local hints and are not included in the proof.
-2. Expand **Detail bukti dan opsi lain** and choose **Cara verifikasi** to follow a Merkle path or inspect the JSON. Choose **Unduh bukti** to save it and **Buka bukti JSON** to verify an existing file.
-3. Choose **Kirim ke bendahara**. Under **Detail bukti dan opsi lain**, use **Coba ubah harga** to check a modified copy without changing the original claim.
-4. Choose **Setujui dan catat**, then **Uji klaim ganda**. The proof still verifies, but the ledger rejects the second submission. Use **Pilih barang lain** to claim the second book.
+1. **Kasir** signs the example purchase or a custom receipt. Use **Terbitkan ulang struk** to issue it again with new salts and the same serial numbers.
+2. **Pembeli** selects the first book and printer ink for Rp65.000. Choose **Kirim ke bendahara** to share the selected lines, or open **Detail bukti** to download the JSON. The expense labels stay on the buyer screen.
+3. **Bendahara** verifies the submitted claim or a JSON file. Open **Detail bukti** to inspect a Merkle path or try a price change on a copy. Choose **Setujui dan catat**, then **Uji klaim ganda** to see the ledger reject the same proof.
 
-**Buat struk** opens the cashier form. **Terbitkan ulang struk** keeps the transaction and serial numbers while changing the salts. Reloading the page creates a new sample purchase.
+Use **Ganti peran** to switch roles in the same tab. You can also start directly as a buyer with a sample receipt or as a reviewer with a sample claim. Roles simulate a handoff on one device. They do not enforce access control. Reloading clears the page state but keeps recorded claims.
 
 The app generates its issuer key and database under `.data/`. Keep this directory private. Choose another directory with `STRUK_DATA` or another port with `PORT`. To run a fresh demonstration, start the app with an empty data directory. The issuer retains the last 100 sales in memory for reissuance. After restart, previously exported proofs still verify with the same key and the ledger retains accepted claims.
 

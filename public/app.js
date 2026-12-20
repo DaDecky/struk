@@ -10,6 +10,7 @@ const example = [
 let receipt,
   claim,
   status,
+  approvedClaim,
   busy = false
 const checked = new Set()
 const claimed = new Set()
@@ -28,7 +29,6 @@ function action(fn) {
       ;(document.querySelector('dialog[open]') || document.body).append(box)
       box.firstElementChild.textContent = e.message
       box.hidden = false
-      el('loading').textContent = 'Siapkan struk dengan tombol Buat struk atau buka bukti JSON.'
     } finally {
       busy = false
       document.body.removeAttribute('aria-busy')
@@ -59,21 +59,62 @@ async function digest(data) {
 const selection = () => ({ ...receipt, rows: receipt.rows.filter((r) => checked.has(r.index)) })
 const current = () => (status === 'buyer' ? selection() : claim)
 
-function showStep(index) {
-  el('loading').hidden = true
-  el('workspace').hidden = false
+function page(id, role = '') {
+  for (const screen of ['roles', 'cash', 'inbox', 'sent', 'workspace'])
+    el(screen).hidden = screen !== id
+  el('home').hidden = !role
+  const heading = el(id).querySelector('h1:not([hidden] h1)')
+  if (heading) {
+    heading.tabIndex = -1
+    heading.focus({ preventScroll: true })
+  }
+  el('role').textContent = role ? ' / ' + role : ''
   el('more').open = false
-  el('buyer').hidden = index !== 0
-  el('review').hidden = index === 0
-  el('send').hidden = index !== 0
-  el('again').hidden = index !== 0
-  el('back').hidden = index !== 1 || claim.transaction !== receipt?.transaction
-  el('approve').hidden = index !== 1
-  el('next').hidden = index !== 2
-  el('retry').hidden = status !== 'accepted'
   el('trial').textContent = ''
   window.scrollTo(0, 0)
 }
+function workspace() {
+  const buyer = status === 'buyer'
+  el('buyer').hidden = !buyer
+  el('review').hidden = buyer
+  el('send').hidden = el('download').hidden = !buyer
+  el('import').hidden = buyer
+  el('approve').hidden = el('tamper').hidden = status !== 'ready'
+  el('retry').hidden = status !== 'accepted'
+  el('back').hidden = buyer || claim?.transaction !== receipt?.transaction || !receipt
+  el('more').hidden = status === 'invalid'
+  page('workspace', buyer ? 'Pembeli' : 'Bendahara')
+}
+el('home').onclick = action(() => page('roles'))
+el('cashier').onclick = action(() => {
+  if (!el('items').children.length) el('sample').click()
+  page('cash', 'Kasir')
+})
+el('customer').onclick = action(async () => {
+  if (!receipt) {
+    receipt = await request('issue', { items: example })
+    checked.add(0)
+    checked.add(2)
+    if (!el('items').children.length) signed('Struk contoh untuk pembeli sudah ditandatangani.')
+  }
+  choose()
+})
+el('treasurer').onclick = action(() => {
+  if (claim) {
+    if (claim === approvedClaim) {
+      status = 'accepted'
+      workspace()
+      return renderProof()
+    }
+    return review(claim)
+  }
+  page('inbox', 'Bendahara')
+})
+el('demo').onclick = action(async () => {
+  const sample = await request('issue', { items: example })
+  await review({ ...sample, rows: [sample.rows[0], sample.rows[2]] })
+})
+el('open').onclick = () => el('upload').click()
 function renderProof() {
   const doc = current()
   const valid = status !== 'invalid'
@@ -94,13 +135,12 @@ function renderProof() {
     : 'Total klaim'
   el('send').disabled = el('inspect').disabled = el('download').disabled = !rows.length
 }
-function choose(note = '') {
+function choose() {
   status = 'buyer'
-  showStep(0)
+  workspace()
   const sample =
     receipt.rows.length === example.length &&
     receipt.rows.every((r, i) => r.name === example[i].name && r.price === example[i].price)
-  el('notice').textContent = note
   el('choices').replaceChildren()
   for (const row of receipt.rows) {
     const label = element('label'),
@@ -122,17 +162,29 @@ function choose(note = '') {
   }
   renderProof()
 }
-async function issue(items, isDemo = false) {
+async function issue(items) {
   receipt = await request('issue', { items })
   checked.clear()
   claimed.clear()
-  if (isDemo) {
-    checked.add(0)
-    checked.add(2)
-  }
-  el('cash').close()
-  choose()
+  claim = approvedClaim = null
+  signed('Struk ditandatangani. Pembeli sekarang bisa memilih barang.')
 }
+function signed(note) {
+  el('sale').hidden = true
+  el('issued').hidden = false
+  el('cash').querySelector('h1').textContent = 'Struk siap'
+  el('cash').querySelector('p').textContent =
+    receipt.rows.length + ' barang · ' + money(sum(receipt.rows))
+  el('signed').textContent = note
+}
+el('newSale').onclick = action(() => {
+  el('sale').hidden = false
+  el('issued').hidden = true
+  el('cash').querySelector('h1').textContent = 'Buat struk belanja'
+  el('cash').querySelector('p').textContent =
+    'Penerbitan struk baru menggantikan transaksi di layar ini.'
+})
+el('toBuyer').onclick = action(() => choose())
 const messages = {
   ready: [
     'Periksa klaim',
@@ -149,35 +201,44 @@ async function review(doc, record = false) {
   const result = await request(record ? 'claim' : 'check', doc)
   claim = doc
   status = result.status
-  if (status === 'accepted') for (const row of doc.rows) claimed.add(row.serial)
-  showStep(status === 'ready' ? 1 : 2)
+  if (status === 'accepted') {
+    approvedClaim = claim
+    for (const row of doc.rows) claimed.add(row.serial)
+    checked.clear()
+  } else approvedClaim = null
   const [title, detail] = messages[status]
   el('title').textContent = title
+  workspace()
   el('result').textContent = detail
   el('result').className = ['duplicate', 'invalid'].includes(status) ? 'warning' : 'success'
-  el('tamper').hidden = status !== 'ready'
-  el('next').textContent =
-    claim?.transaction === receipt?.transaction ? 'Pilih barang lain' : 'Kembali ke struk'
   renderProof()
 }
-el('send').onclick = action(() => review(selection()))
+el('send').onclick = action(() => {
+  claim = selection()
+  el('sentText').textContent =
+    claim.rows.length + ' barang senilai ' + money(sum(claim.rows)) + ' sudah dikirim ke bendahara.'
+  page('sent', 'Pembeli')
+})
+el('edit').onclick = action(() => {
+  claim = null
+  choose()
+})
+el('toReview').onclick = action(() => review(claim))
 el('approve').onclick = action(() => review(claim, true))
 el('retry').onclick = action(() => review(claim))
-el('back').onclick = () => choose()
-el('next').onclick = action(() => {
-  if (!receipt) return issue(example, true)
-  checked.clear()
+el('back').onclick = action(() => {
+  if (status === 'accepted' || status === 'duplicate') checked.clear()
   choose()
 })
 el('again').onclick = action(async () => {
   const old = receipt.root
   receipt = await request('reissue', { transaction: receipt.transaction })
-  choose(
-    'Akar berubah dari ' +
+  signed(
+    'Akar Merkle berubah dari ' +
       short(old) +
       ' menjadi ' +
       short(receipt.root) +
-      '. Nomor seri tetap, jadi klaim lama masih terdeteksi.',
+      '. Nomor seri barang tetap.',
   )
 })
 el('tamper').onclick = action(async () => {
@@ -260,11 +321,6 @@ el('upload').onchange = action(async (e) => {
 document
   .querySelectorAll('.close')
   .forEach((btn) => (btn.onclick = () => btn.closest('dialog').close()))
-el('create').onclick = () => {
-  if (!el('items').children.length) add()
-  el('cash').showModal()
-  el('items').querySelector('input').focus()
-}
 el('sample').onclick = () => {
   el('items').replaceChildren()
   for (const row of example) add(row.name, row.price)
@@ -312,4 +368,3 @@ function add(name = '', price = '') {
   preview()
   return label
 }
-action(() => issue(example, true))()

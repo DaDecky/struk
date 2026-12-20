@@ -84,8 +84,7 @@ strong,
 }
 #choices b,
 #lines span,
-pre,
-#notice {
+pre {
   overflow-wrap: anywhere;
   min-width: 0;
 }
@@ -256,4 +255,49 @@ pre {
   .total strong {
     font-size: 18px;
   }
+}
+#role {
+  color: var(--muted);
+  font-weight: 400;
+}
+#roles button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  border-top: 1px solid var(--line);
+  padding: 17px 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+#roles button::after {
+  content: '→';
+  font-size: 20px;
+}
+#roles button:hover {
+  background: #f7faf8;
+  text-decoration: none;
+}
+#roles button:last-of-type {
+  border-bottom: 1px solid var(--line);
+}
+#roles p:last-child {
+  margin-top: 22px;
+  font-size: 14px;
+}
+#signed {
+  overflow-wrap: anywhere;
+}
+#issued button + button,
+#controls button + button {
+  margin-right: 12px;
+}
+#controls button.primary {
+  margin-right: 0;
+}
+
+h1:focus {
+  outline: none;
 }
