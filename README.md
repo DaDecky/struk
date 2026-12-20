@@ -12,9 +12,9 @@ npm start
 
 Open [127.0.0.1:3000](http://127.0.0.1:3000). The interface uses Indonesian labels.
 
-1. Start with the signed sample receipt. The seminar book and printer ink are selected for a total of Rp65.000. Change the selection to see which lines the reviewer receives. The expense labels are local hints and are not included in the proof.
-2. Open **Cara verifikasi** to follow a Merkle path or inspect the JSON. Choose **Unduh bukti** to save it and **Buka bukti** to verify an existing file.
-3. Choose **Kirim ke bendahara**. Use **Coba ubah harga** to check a modified copy without changing the original claim.
+1. Start with the signed sample receipt. The seminar book and printer ink are selected for a total of Rp65.000. Change the selection to update the total. Only checked lines reach the reviewer. The expense labels are local hints and are not included in the proof.
+2. Expand **Detail bukti dan opsi lain** and choose **Cara verifikasi** to follow a Merkle path or inspect the JSON. Choose **Unduh bukti** to save it and **Buka bukti JSON** to verify an existing file.
+3. Choose **Kirim ke bendahara**. Under **Detail bukti dan opsi lain**, use **Coba ubah harga** to check a modified copy without changing the original claim.
 4. Choose **Setujui dan catat**, then **Uji klaim ganda**. The proof still verifies, but the ledger rejects the second submission. Use **Pilih barang lain** to claim the second book.
 
 **Buat struk** opens the cashier form. **Terbitkan ulang struk** keeps the transaction and serial numbers while changing the salts. Reloading the page creates a new sample purchase.

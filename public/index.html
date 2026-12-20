@@ -8,99 +8,49 @@
     <script type="module" src="/app.js"></script>
   </head>
   <body>
-    <header>
-      <div class="wrap bar">
-        <div class="brand">
-          <svg viewBox="0 0 32 36" width="30" height="34" aria-hidden="true">
-            <path d="M2 1h28v34l-7-4-7 4-7-4-7 4z" fill="currentColor" />
-            <path
-              d="M9 10h14M9 16h9M9 22h5"
-              stroke="white"
-              stroke-width="2.8"
-              stroke-linecap="round"
-            /></svg
-          >Struk
-        </div>
-        <div class="actions">
-          <button id="import"><i data-icon="upload"></i> Buka bukti</button
-          ><input hidden id="upload" type="file" accept=".json,application/json" /><button
-            id="create"
-            class="outline"
-          >
-            <i data-icon="plus"></i> Buat struk
-          </button>
-        </div>
-      </div>
-    </header>
-    <main class="wrap">
-      <div id="loading" role="status">Menyiapkan contoh struk...</div>
+    <main>
+      <header class="between"><b>Struk</b><small>Simulasi penggantian biaya</small></header>
+      <p id="loading" role="status">Menyiapkan contoh struk...</p>
       <div id="workspace" hidden>
-        <ol class="steps" aria-label="Tahapan klaim">
-          <li>Pilih barang</li>
-          <li>Verifikasi</li>
-          <li>Hasil</li>
-        </ol>
-        <div class="layout">
-          <section>
-            <div id="buyer">
-              <div class="eyebrow">Pembeli</div>
-              <h1>Barang mana yang mau diklaim?</h1>
-              <p id="intro"></p>
-              <div id="choices"></div>
-              <div class="between" id="selection">
-                <button id="toggle"></button><span id="count"></span>
-              </div>
-              <p id="notice" role="status"></p>
-            </div>
-            <div id="review" hidden>
-              <div class="eyebrow">Bendahara</div>
-              <h1 id="title"></h1>
-              <p id="result" role="status"></p>
-              <div id="checks"></div>
-              <button class="outline" id="tamper"><i data-icon="flask"></i> Coba ubah harga</button>
-              <p id="trial" role="status"></p>
-            </div>
-          </section>
-          <button id="jump" hidden></button>
-          <aside>
-            <div class="stage">
-              <div class="between heading"><span id="caption"></span><i data-icon="eye"></i></div>
-              <article>
-                <div class="merchant"><b id="shop"></b><small id="number"></small></div>
-                <div id="lines"></div>
-                <div class="between total">
-                  Total klaim <strong id="subtotal" aria-live="polite"></strong>
-                </div>
-                <div class="seal"><i data-icon="shield"></i><span id="stamp"></span></div>
-              </article>
-              <div class="privacy"><i data-icon="lock"></i><span id="privacy"></span></div>
-            </div>
-            <div class="controls">
-              <button class="primary" id="send">
-                Kirim ke bendahara <i data-icon="arrow"></i>
-              </button>
-              <button class="primary" id="approve" hidden>
-                Setujui dan catat <i data-icon="check"></i>
-              </button>
-              <button class="primary" id="next" hidden></button>
-              <button id="back" hidden>Ubah pilihan</button>
-              <button id="retry" hidden>Uji klaim ganda</button>
-              <div class="links">
-                <button id="inspect"><i data-icon="tree"></i> Cara verifikasi</button
-                ><button id="download"><i data-icon="download"></i> Unduh bukti</button>
-              </div>
-            </div>
-          </aside>
+        <div id="buyer">
+          <h1>Pilih barang untuk diklaim</h1>
+          <p>Bendahara hanya menerima nama dan harga barang yang dicentang.</p>
+          <div id="choices"></div>
+          <p id="notice" role="status"></p>
         </div>
-        <footer>
-          <span>Simulasi lokal · Gunakan data contoh</span
-          ><button id="again">Terbitkan ulang struk</button>
-        </footer>
+        <div id="review" hidden>
+          <h1 id="title"></h1>
+          <p id="result" role="status"></p>
+          <div id="lines"></div>
+        </div>
+        <div id="amount" class="between total">
+          <span id="count"></span><strong id="subtotal" aria-live="polite"></strong>
+        </div>
+        <div id="controls">
+          <button class="primary" id="send">Kirim ke bendahara</button>
+          <button class="primary" id="approve" hidden>Setujui dan catat</button>
+          <button class="primary" id="next" hidden></button>
+          <button id="back" hidden>Ubah pilihan</button>
+          <button id="retry" hidden>Uji klaim ganda</button>
+        </div>
       </div>
+      <details id="more">
+        <summary>Detail bukti dan opsi lain</summary>
+        <div id="tools">
+          <button id="inspect" disabled>Cara verifikasi</button>
+          <button id="download" disabled>Unduh bukti</button>
+          <button id="tamper" hidden>Coba ubah harga</button>
+          <button id="again" hidden>Terbitkan ulang struk</button>
+          <button id="create">Buat struk</button>
+          <button id="import">Buka bukti JSON</button>
+          <input hidden id="upload" type="file" accept=".json,application/json" />
+        </div>
+        <p id="trial" role="status"></p>
+      </details>
     </main>
     <dialog id="cash" aria-labelledby="cashTitle">
       <button class="close" aria-label="Tutup">×</button>
-      <div class="eyebrow">Kasir · Koperasi Kampus</div>
+
       <h2 id="cashTitle">Buat struk belanja</h2>
       <p>Masukkan satu barang per baris. Toko akan menandatangani struk dengan Ed25519.</p>
       <form id="sale">
@@ -116,7 +66,7 @@
     </dialog>
     <dialog id="proofDialog" aria-labelledby="proofTitle">
       <button class="close" aria-label="Tutup">×</button>
-      <div class="eyebrow">Bukti digital</div>
+
       <h2 id="proofTitle">Cara verifikasi</h2>
       <p>
         Kasir menandatangani akar Merkle dan data transaksi sekali untuk seluruh struk. Bendahara
