@@ -16,9 +16,9 @@ const individual = (d, r) => encode(['single:1', ...header(d), r.index, r.serial
 
 export function sale(shop, items) {
   if (!label(shop) || !Array.isArray(items) || !items.length || items.length > 256)
-    throw new Error('Periksa toko dan jumlah barang (1 sampai 256).')
+    throw new Error('Check the store name and item count (1 to 256).')
   const rows = items.map(({ name, price }, index) => {
-    if (!label(name) || !amount(price)) throw new Error('Periksa nama atau harga barang.')
+    if (!label(name) || !amount(price)) throw new Error('Check the item name and price.')
     return { index, serial: random(), name, price }
   })
   return { shop, transaction: random(), count: rows.length, rows }

@@ -1,70 +1,70 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Struk | Klaim belanja</title>
+    <title>Struk | Expense claims</title>
     <link rel="stylesheet" href="/style.css" />
     <script type="module" src="/app.js"></script>
   </head>
   <body>
     <main>
       <header class="between">
-        <b>Struk<span id="role"></span></b><button id="home" hidden>Ganti peran</button>
+        <b>Struk<span id="role"></span></b><button id="home" hidden>Switch roles</button>
       </header>
       <section id="roles">
-        <h1>Pilih peran</h1>
-        <p>Untuk mencoba alur lengkap, mulai sebagai kasir.</p>
+        <h1>Choose a role</h1>
+        <p>Start as the cashier to try the full process.</p>
         <button id="cashier">
-          <span>Kasir<small>Buat dan tanda tangani struk belanja.</small></span>
+          <span>Cashier<small>Create and sign a receipt.</small></span>
         </button>
         <button id="customer">
-          <span>Pembeli<small>Pilih barang dan kirim klaim ke bendahara.</small></span>
+          <span>Buyer<small>Choose items and submit a claim.</small></span>
         </button>
         <button id="treasurer">
-          <span>Bendahara<small>Periksa bukti dan setujui klaim.</small></span>
+          <span>Treasurer<small>Verify the proof and approve a claim.</small></span>
         </button>
         <p>
-          Simulasi lokal. Kamu bisa berganti peran tanpa kehilangan transaksi selama halaman ini
-          tetap terbuka.
+          This demo runs locally. Keep this tab open to switch roles without losing your
+          transaction.
         </p>
       </section>
       <section id="cash" hidden>
-        <h1>Buat struk belanja</h1>
-        <p>Masukkan harga akhir per barang atau gunakan contoh ini.</p>
+        <h1>Create a receipt</h1>
+        <p>Enter the final price of each item or use the sample purchase.</p>
         <form id="sale">
-          <div class="row"><small>Nama barang</small><small>Harga akhir (Rp)</small></div>
+          <div class="row"><small>Item name</small><small>Price (IDR)</small></div>
           <div id="items"></div>
           <div class="between">
-            <button type="button" id="add">+ Tambah barang</button
-            ><button type="button" id="sample">Isi contoh</button>
+            <button type="button" id="add">+ Add item</button
+            ><button type="button" id="sample">Load sample</button>
           </div>
-          <div class="total between">Total belanja <strong id="total"></strong></div>
-          <button class="primary">Tanda tangani struk</button>
+          <div class="total between">Receipt total <strong id="total"></strong></div>
+          <button class="primary">Sign receipt</button>
         </form>
         <div id="issued" hidden>
           <p class="success" id="signed" role="status"></p>
-          <button class="primary" id="toBuyer">Lanjut sebagai pembeli</button>
-          <button id="again">Terbitkan ulang struk</button>
-          <button id="newSale">Buat struk baru</button>
+          <button class="primary" id="toBuyer">Continue as buyer</button>
+          <button id="again">Reissue receipt</button>
+          <button id="newSale">New receipt</button>
         </div>
       </section>
       <section id="inbox" hidden>
-        <h1>Periksa klaim</h1>
-        <p>Belum ada klaim dari pembeli. Buka bukti JSON atau coba klaim contoh.</p>
-        <button class="primary" id="open">Buka bukti JSON</button>
-        <button id="demo">Gunakan klaim contoh</button>
+        <h1>Review claim</h1>
+        <p>No claim has arrived yet. Open a proof file or try a sample claim.</p>
+        <button class="primary" id="open">Open JSON proof</button>
+        <button id="demo">Try a sample claim</button>
       </section>
       <section id="sent" hidden>
-        <h1>Klaim terkirim</h1>
+        <h1>Claim sent</h1>
         <p id="sentText"></p>
-        <button id="toReview" class="primary">Lanjut sebagai bendahara</button>
-        <button id="edit">Ubah pilihan</button>
+        <button id="toReview" class="primary">Continue as treasurer</button>
+        <button id="edit">Edit selection</button>
       </section>
       <div id="workspace" hidden>
         <div id="buyer">
-          <h1>Pilih barang untuk diklaim</h1>
-          <p>Bendahara hanya menerima nama dan harga barang yang dicentang.</p>
+          <h1>Select items to claim</h1>
+          <p>The treasurer sees names and prices only for the items you select.</p>
           <div id="choices"></div>
         </div>
         <div id="review" hidden>
@@ -76,44 +76,44 @@
           <span id="count"></span><strong id="subtotal" aria-live="polite"></strong>
         </div>
         <div id="controls">
-          <button class="primary" id="send">Kirim ke bendahara</button>
-          <button class="primary" id="approve" hidden>Setujui dan catat</button>
+          <button class="primary" id="send">Send to treasurer</button>
+          <button class="primary" id="approve" hidden>Approve and record</button>
 
-          <button id="back" hidden>Kembali sebagai pembeli</button>
-          <button id="retry" hidden>Uji klaim ganda</button>
+          <button id="back" hidden>Return to buyer</button>
+          <button id="retry" hidden>Test duplicate claim</button>
         </div>
         <details id="more">
-          <summary>Detail bukti</summary>
+          <summary>Proof details</summary>
           <div id="tools">
-            <button id="inspect" disabled>Cara verifikasi</button>
-            <button id="download" disabled>Unduh bukti</button>
-            <button id="tamper" hidden>Coba ubah harga</button>
+            <button id="inspect" disabled>How verification works</button>
+            <button id="download" disabled>Download proof</button>
+            <button id="tamper" hidden>Test a price change</button>
           </div>
           <p id="trial" role="status"></p>
         </details>
-        <button id="import" hidden>Buka bukti JSON lain</button>
+        <button id="import" hidden>Open another proof file</button>
       </div>
       <input hidden id="upload" type="file" accept=".json,application/json" />
     </main>
     <dialog id="proofDialog" aria-labelledby="proofTitle">
-      <button class="close" aria-label="Tutup">×</button>
+      <button class="close" aria-label="Close">×</button>
 
-      <h2 id="proofTitle">Cara verifikasi</h2>
+      <h2 id="proofTitle">How verification works</h2>
       <p>
-        Kasir menandatangani akar Merkle dan data transaksi sekali untuk seluruh struk. Bendahara
-        menghitung ulang akar dari tiap barang pilihan.
+        The cashier signs the Merkle root and transaction details once. The treasurer recomputes the
+        root for each selected item.
       </p>
-      <label for="line">Telusuri satu barang</label
+      <label for="line">Trace an item</label
       ><select id="line"></select>
       <div id="trace"></div>
       <p id="metadata"></p>
       <details id="evidence">
-        <summary>Lihat bukti JSON</summary>
+        <summary>View JSON proof</summary>
         <pre id="proof"></pre>
       </details>
     </dialog>
     <div id="error" role="alert" hidden>
-      <span></span><button aria-label="Tutup pesan">×</button>
+      <span></span><button aria-label="Dismiss message">×</button>
     </div>
   </body>
 </html>

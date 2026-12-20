@@ -41,15 +41,15 @@ const server = createServer(async (req, res) => {
     return res.end(readFileSync(new URL('../public' + file, import.meta.url)))
   }
   if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json')
-    return send(404, { error: 'Rute tidak tersedia.' })
+    return send(404, { error: 'Route not found.' })
   if (req.headers.origin && req.headers.origin !== 'http://' + req.headers.host)
-    return send(403, { error: 'Asal permintaan tidak sesuai.' })
+    return send(403, { error: 'Request origin does not match.' })
   try {
     let size = 0
     const chunks = []
     for await (const chunk of req) {
       size += chunk.length
-      if (size > 500000) return send(413, { error: 'Berkas terlalu besar.' })
+      if (size > 500000) return send(413, { error: 'The file is too large.' })
       chunks.push(chunk)
     }
     const data = JSON.parse(Buffer.concat(chunks))
@@ -61,17 +61,18 @@ const server = createServer(async (req, res) => {
     }
     if (url === '/reissue') {
       const order = orders.get(data.transaction)
-      if (!order) return send(404, { error: 'Transaksi sudah tidak ada di sesi kasir.' })
+      if (!order)
+        return send(404, { error: 'This transaction is no longer in the cashier’s session.' })
       return send(200, issue(order, key))
     }
     if (url === '/check' || url === '/claim') return send(200, db.check(data, url === '/claim'))
-    send(404, { error: 'Rute tidak tersedia.' })
+    send(404, { error: 'Route not found.' })
   } catch (err) {
     if (err.code?.startsWith('ERR_SQLITE'))
-      return send(503, { error: 'Pencatatan gagal. Coba lagi.' })
-    send(400, { error: 'Periksa format data, nama barang, dan harga.' })
+      return send(503, { error: 'Could not record the claim. Try again.' })
+    send(400, { error: 'Check the data format, item names and prices.' })
   }
 })
 server.listen(Number(process.env.PORT || 3000), '127.0.0.1', () =>
-  console.log('Struk berjalan di http://127.0.0.1:' + server.address().port),
+  console.log('Struk is running at http://127.0.0.1:' + server.address().port),
 )
